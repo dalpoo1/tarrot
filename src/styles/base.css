@@ -1,0 +1,756 @@
+/* ==========================================================================
+   Meja Ramal — fondasi: token, reset, elemen bersama
+   Palet: beludru indigo, kuningan, kertas gading, pandan & cabe sebagai aksen.
+   ========================================================================== */
+
+:root {
+  --ink-950: #05040f;
+  --ink-900: #070514;
+  --ink-800: #0d0a22;
+  --ink-700: #140f30;
+  --ink-600: #1d1542;
+  --ink-500: #2b2060;
+
+  --brass-100: #fbe7bd;
+  --brass-200: #f7d9a0;
+  --brass-300: #f1cd8b;
+  --brass-400: #e7b75f;
+  --brass-500: #d29c45;
+  --brass-700: #9a6c28;
+
+  --cream: #f4ead3;
+  --cream-80: rgba(244, 234, 211, 0.84);
+  --cream-65: rgba(244, 234, 211, 0.72);
+  --cream-45: rgba(244, 234, 211, 0.56);
+  --cream-15: rgba(244, 234, 211, 0.15);
+
+  --pandan: #8fd6b8;
+  --cabai: #f08b6d;
+  --lila: #c3b0f7;
+
+  --panel: rgba(14, 10, 36, 0.78);
+  --panel-line: rgba(231, 183, 95, 0.26);
+  --panel-line-strong: rgba(231, 183, 95, 0.55);
+  --hairline: rgba(244, 234, 211, 0.09);
+
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-ui: 'Plus Jakarta Sans Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  --spring: linear(
+    0,
+    0.016 0.5%,
+    0.06 1%,
+    0.226 2%,
+    1.116 5.4%,
+    1.375 6.6%,
+    1.527 7.7%,
+    1.565 8.2%,
+    1.585 8.8%,
+    1.581 9.3%,
+    1.559 9.8%,
+    1.458 10.9%,
+    0.937 14.3%,
+    0.784 15.5%,
+    0.693 16.6%,
+    0.67 17.1%,
+    0.657 17.7%,
+    0.671 18.7%,
+    0.729 19.8%,
+    1.042 23.3%,
+    1.13 24.5%,
+    1.182 25.6%,
+    1.201 26.7%,
+    1.192 27.7%,
+    1.156 28.8%,
+    0.977 32.2%,
+    0.925 33.4%,
+    0.894 34.5%,
+    0.882 35.6%,
+    0.887 36.6%,
+    0.907 37.7%,
+    1.045 42.4%,
+    1.069 44.5%,
+    1.059 46.3%,
+    0.979 50.9%,
+    0.96 53.4%,
+    0.966 55.3%,
+    1.013 59.9%,
+    1.024 62.3%,
+    0.986 71.2%,
+    1.008 79.9%,
+    0.995 88.9%,
+    1
+  );
+
+  --safe-t: env(safe-area-inset-top, 0px);
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ink-900);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3,
+h4,
+p,
+dl,
+dd,
+dt,
+ul,
+ol,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+fieldset {
+  border: 0;
+  min-width: 0;
+}
+
+img,
+svg {
+  display: block;
+}
+
+img {
+  max-width: 100%;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: rgba(231, 183, 95, 0.35);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--brass-300);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* --------------------------------------------------------------------------
+   Kerangka aplikasi
+   -------------------------------------------------------------------------- */
+
+.app {
+  position: relative;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.app__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(110% 85% at 62% 38%, #2a1c58 0%, #150f31 44%, #070514 80%);
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.stage canvas {
+  display: block;
+  touch-action: none;
+}
+
+.ui {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.ui > * {
+  pointer-events: none;
+}
+
+.webgl-fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 32px;
+  margin: auto;
+  text-align: center;
+  color: var(--cream-65);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 44ch;
+}
+
+/* --------------------------------------------------------------------------
+   Tombol & kendali bersama
+   -------------------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 14px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  pointer-events: auto;
+  user-select: none;
+  transition:
+    transform 0.3s var(--spring),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.25s ease,
+    color 0.2s ease;
+}
+
+.btn svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+
+.btn:disabled {
+  opacity: 0.62;
+  cursor: progress;
+  transform: none;
+}
+
+.btn--lg {
+  height: 56px;
+  padding: 0 24px;
+  font-size: 1.04rem;
+  border-radius: 16px;
+}
+
+.btn--primary {
+  color: #1d1338;
+  background: linear-gradient(180deg, #f7d693 0%, #e9ba64 54%, #d49d44 100%);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.5) inset,
+    0 -2px 0 rgba(120, 74, 14, 0.32) inset,
+    0 16px 34px -14px rgba(231, 183, 95, 0.6);
+}
+
+.btn--primary:hover {
+  transform: translateY(-1px);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.55) inset,
+    0 -2px 0 rgba(120, 74, 14, 0.32) inset,
+    0 20px 40px -14px rgba(231, 183, 95, 0.75);
+}
+
+.btn--primary:active {
+  transform: translateY(1px) scale(0.985);
+}
+
+.btn--primary:hover svg {
+  transform: rotate(-8deg) scale(1.06);
+}
+
+.btn svg {
+  transition: transform 0.35s var(--spring);
+}
+
+.btn--outline {
+  color: var(--cream);
+  background: rgba(244, 234, 211, 0.05);
+  border: 1px solid var(--panel-line-strong);
+}
+
+.btn--outline:hover {
+  background: rgba(231, 183, 95, 0.14);
+  border-color: var(--brass-400);
+}
+
+.btn--outline:active {
+  transform: scale(0.985);
+}
+
+.btn--danger {
+  color: #ffd9cd;
+  background: rgba(240, 139, 109, 0.14);
+  border: 1px solid rgba(240, 139, 109, 0.45);
+}
+
+.btn--danger:hover {
+  background: rgba(240, 139, 109, 0.24);
+}
+
+.btn--quiet {
+  height: 44px;
+  padding: 0 12px;
+  color: var(--cream-65);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.btn--quiet:hover {
+  color: var(--brass-300);
+}
+
+.btn--quiet:hover svg {
+  transform: rotate(30deg);
+}
+
+.iconbtn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--cream-80);
+  background: rgba(14, 10, 36, 0.55);
+  border: 1px solid rgba(231, 183, 95, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: auto;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.3s var(--spring);
+}
+
+.iconbtn svg {
+  width: 21px;
+  height: 21px;
+}
+
+.iconbtn:hover {
+  color: var(--brass-300);
+  border-color: var(--brass-400);
+  background: rgba(30, 21, 66, 0.78);
+}
+
+.iconbtn:active {
+  transform: scale(0.94);
+}
+
+.iconbtn__dot {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--brass-400);
+  box-shadow: 0 0 0 2px rgba(14, 10, 36, 0.95);
+}
+
+/* Pengalih bahasa EN | ID */
+.langtoggle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 2px;
+  height: 44px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(14, 10, 36, 0.55);
+  border: 1px solid rgba(231, 183, 95, 0.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: auto;
+}
+
+.langtoggle__btn {
+  display: inline-grid;
+  place-items: center;
+  min-width: 34px;
+  height: 34px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--cream-45);
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.25s ease,
+    transform 0.3s var(--spring);
+}
+
+.langtoggle__btn:hover {
+  color: var(--cream-80);
+}
+
+.langtoggle__btn:active {
+  transform: scale(0.94);
+}
+
+.langtoggle__btn[aria-pressed='true'] {
+  color: #1d1338;
+  background: linear-gradient(180deg, #f6d48f, #e3ac51);
+  box-shadow: 0 4px 12px -4px rgba(231, 183, 95, 0.6);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.badge--tone {
+  color: var(--brass-100);
+  background: rgba(231, 183, 95, 0.14);
+  border: 1px solid rgba(231, 183, 95, 0.35);
+}
+
+.badge--orient {
+  height: 22px;
+  padding: 0 8px;
+  font-size: 0.66rem;
+  border-radius: 7px;
+}
+
+.badge--orient[data-orient='up'] {
+  color: var(--pandan);
+  background: rgba(143, 214, 184, 0.12);
+  border: 1px solid rgba(143, 214, 184, 0.3);
+}
+
+.badge--orient[data-orient='rev'] {
+  color: var(--cabai);
+  background: rgba(240, 139, 109, 0.12);
+  border: 1px solid rgba(240, 139, 109, 0.32);
+}
+
+.linkbtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px;
+  border-radius: 6px;
+  color: var(--cream-65);
+  font-size: 0.82rem;
+  font-weight: 600;
+  pointer-events: auto;
+  transition: color 0.2s ease;
+}
+
+.linkbtn svg {
+  width: 16px;
+  height: 16px;
+}
+
+.linkbtn:hover {
+  color: var(--brass-300);
+}
+
+.linkbtn--danger {
+  color: rgba(240, 139, 109, 0.85);
+}
+
+.linkbtn--danger:hover {
+  color: var(--cabai);
+}
+
+.dot-sep {
+  color: var(--cream-45);
+}
+
+/* --------------------------------------------------------------------------
+   Toast
+   -------------------------------------------------------------------------- */
+
+.toast-wrap {
+  position: fixed;
+  left: 50%;
+  bottom: calc(26px + var(--safe-b));
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  justify-content: center;
+  width: min(92vw, 540px);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  padding: 12px 18px;
+  border-radius: 14px;
+  background: rgba(24, 17, 56, 0.96);
+  border: 1px solid var(--panel-line-strong);
+  color: var(--cream);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+  box-shadow: 0 18px 50px -12px rgba(0, 0, 0, 0.7);
+  animation: toast-in 0.45s var(--spring) both;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Gelembung kata kucing meja
+   -------------------------------------------------------------------------- */
+
+.catbubble {
+  position: relative;
+  width: max-content;
+  max-width: min(204px, 48vw);
+  padding: 9px 12px 10px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #fbf4e4 0%, #efe2c6 100%);
+  color: #22183f;
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.42;
+  text-align: center;
+  border: 1px solid rgba(180, 132, 52, 0.8);
+  box-shadow:
+    0 14px 34px -12px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(255, 255, 255, 0.75) inset;
+  pointer-events: none;
+  user-select: none;
+  animation: bubble-pop 0.45s var(--spring) both;
+}
+
+.catbubble::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: #efe2c6;
+  border-right: 1px solid rgba(180, 132, 52, 0.8);
+  border-bottom: 1px solid rgba(180, 132, 52, 0.8);
+  border-bottom-right-radius: 2px;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Ekor gelembung menunjuk ke kucing: tuxedo di kiri (gelembung bergeser ke kanan), siamese sebaliknya. */
+.catbubble[data-cat='tuxedo']::after {
+  left: 31%;
+}
+
+.catbubble[data-cat='siamese']::after {
+  left: 69%;
+}
+
+.catbubble__name {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  color: #9a6c28;
+}
+
+@keyframes bubble-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Tirai pemuatan
+   -------------------------------------------------------------------------- */
+
+.curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(90% 80% at 50% 42%, #261a58 0%, #130e2e 46%, #070514 100%);
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 0.8s var(--ease-soft),
+    visibility 0s linear 0.8s;
+}
+
+.curtain[data-open] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.curtain__inner {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+}
+
+.curtain__mark {
+  width: 56px;
+  height: 56px;
+  color: var(--brass-400);
+  filter: drop-shadow(0 0 18px rgba(231, 183, 95, 0.45));
+  animation: mark-breathe 3.2s ease-in-out infinite;
+}
+
+.curtain__brand {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variation-settings: 'SOFT' 70, 'WONK' 1, 'opsz' 144;
+  font-size: clamp(2.1rem, 5vw, 2.9rem);
+  letter-spacing: -0.025em;
+  color: var(--brass-200);
+}
+
+.curtain__status {
+  color: var(--cream-65);
+  font-size: 0.9rem;
+}
+
+.curtain__bar {
+  width: 180px;
+  height: 2px;
+  margin-top: 10px;
+  border-radius: 2px;
+  background: rgba(244, 234, 211, 0.14);
+  overflow: hidden;
+}
+
+.curtain__bar i {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, var(--brass-400), transparent);
+  animation: curtain-slide 1.4s ease-in-out infinite;
+}
+
+@keyframes curtain-slide {
+  from {
+    transform: translateX(-120%);
+  }
+  to {
+    transform: translateX(320%);
+  }
+}
+
+@keyframes mark-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Scrollbar tipis
+   -------------------------------------------------------------------------- */
+
+.landing,
+.reading__scroll,
+.history__list {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(231, 183, 95, 0.35) transparent;
+}
+
+.landing::-webkit-scrollbar,
+.reading__scroll::-webkit-scrollbar,
+.history__list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.landing::-webkit-scrollbar-thumb,
+.reading__scroll::-webkit-scrollbar-thumb,
+.history__list::-webkit-scrollbar-thumb {
+  background: rgba(231, 183, 95, 0.3);
+  border-radius: 6px;
+}
+
+.landing::-webkit-scrollbar-track,
+.reading__scroll::-webkit-scrollbar-track,
+.history__list::-webkit-scrollbar-track {
+  background: transparent;
+}

@@ -1,0 +1,9 @@
+node_modules
+dist
+.shots
+*.log
+*.tsbuildinfo
+.DS_Store
+
+.vercel
+.env*
